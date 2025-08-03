@@ -62,47 +62,6 @@ services:
     networks:
       - observability
 
-  # Envoy Proxy for Service A
-  envoy-service-a:
-    image: envoyproxy/envoy:v1.27.0
-    container_name: envoy-service-a
-    ports:
-      - "8180:8080"
-      - "9901:9901"
-    volumes:
-      - ./envoy/service-a.yaml:/etc/envoy/envoy.yaml
-    networks:
-      - observability
-    depends_on:
-      - jaeger
-
-  # Envoy Proxy for Service B
-  envoy-service-b:
-    image: envoyproxy/envoy:v1.27.0
-    container_name: envoy-service-b
-    ports:
-      - "8181:8081"
-      - "9902:9902"
-    volumes:
-      - ./envoy/service-b.yaml:/etc/envoy/envoy.yaml
-    networks:
-      - observability
-    depends_on:
-      - jaeger
-
-  # Envoy Proxy for Service C
-  envoy-service-c:
-    image: envoyproxy/envoy:v1.27.0
-    container_name: envoy-service-c
-    ports:
-      - "8182:8082"
-      - "9903:9903"
-    volumes:
-      - ./envoy/service-c.yaml:/etc/envoy/envoy.yaml
-    networks:
-      - observability
-    depends_on:
-      - jaeger
 
 volumes:
   prometheus_data:

@@ -8,21 +8,21 @@ scrape_configs:
     static_configs:
       - targets: ['node-exporter:9100']
 
-  # Envoy proxy metrics
-  - job_name: 'envoy-service-a'
+  # Node.js service metrics
+  - job_name: 'service-a'
     static_configs:
-      - targets: ['envoy-service-a:9901']
-    metrics_path: '/stats/prometheus'
+      - targets: ['host.docker.internal:3000']
+    metrics_path: '/metrics'
 
-  - job_name: 'envoy-service-b'
+  - job_name: 'service-b'
     static_configs:
-      - targets: ['envoy-service-b:9902']
-    metrics_path: '/stats/prometheus'
+      - targets: ['host.docker.internal:3001']
+    metrics_path: '/metrics'
 
-  - job_name: 'envoy-service-c'
+  - job_name: 'service-c'
     static_configs:
-      - targets: ['envoy-service-c:9903']
-    metrics_path: '/stats/prometheus'
+      - targets: ['host.docker.internal:3002']
+    metrics_path: '/metrics'
 
   # Jaeger metrics
   - job_name: 'jaeger'
