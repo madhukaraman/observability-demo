@@ -1,0 +1,35 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # System metrics
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  # Envoy proxy metrics
+  - job_name: 'envoy-service-a'
+    static_configs:
+      - targets: ['envoy-service-a:9901']
+    metrics_path: '/stats/prometheus'
+
+  - job_name: 'envoy-service-b'
+    static_configs:
+      - targets: ['envoy-service-b:9902']
+    metrics_path: '/stats/prometheus'
+
+  - job_name: 'envoy-service-c'
+    static_configs:
+      - targets: ['envoy-service-c:9903']
+    metrics_path: '/stats/prometheus'
+
+  # Jaeger metrics
+  - job_name: 'jaeger'
+    static_configs:
+      - targets: ['jaeger:14269']
+
+  # PM2 metrics (from host machine)
+  - job_name: 'pm2'
+    static_configs:
+      - targets: ['host.docker.internal:9209']

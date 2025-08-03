@@ -1,0 +1,113 @@
+version: '3.8'
+
+services:
+  # Jaeger - Distributed Tracing
+  jaeger:
+    image: jaegertracing/all-in-one:1.47
+    container_name: jaeger
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "14268:14268"  # Jaeger Collector
+      - "14269:14269"  # Jaeger Metrics
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    networks:
+      - observability
+
+  # Prometheus - Metrics Collection
+  prometheus:
+    image: prom/prometheus:v2.45.0
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yaml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=15d'
+      - '--web.enable-lifecycle'
+    networks:
+      - observability
+
+  # Grafana - Visualization
+  grafana:
+    image: grafana/grafana:10.0.0
+    container_name: grafana
+    ports:
+      - "3333:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_FEATURE_TOGGLES_ENABLE=traceqlEditor
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    networks:
+      - observability
+
+  # Node Exporter - System Metrics
+  node-exporter:
+    image: prom/node-exporter:v1.6.0
+    container_name: node-exporter
+    ports:
+      - "9100:9100"
+    command:
+      - '--path.rootfs=/host'
+    volumes:
+      - '/:/host:ro,rslave'
+    pid: host
+    networks:
+      - observability
+
+  # Envoy Proxy for Service A
+  envoy-service-a:
+    image: envoyproxy/envoy:v1.27.0
+    container_name: envoy-service-a
+    ports:
+      - "8180:8080"
+      - "9901:9901"
+    volumes:
+      - ./envoy/service-a.yaml:/etc/envoy/envoy.yaml
+    networks:
+      - observability
+    depends_on:
+      - jaeger
+
+  # Envoy Proxy for Service B
+  envoy-service-b:
+    image: envoyproxy/envoy:v1.27.0
+    container_name: envoy-service-b
+    ports:
+      - "8181:8081"
+      - "9902:9902"
+    volumes:
+      - ./envoy/service-b.yaml:/etc/envoy/envoy.yaml
+    networks:
+      - observability
+    depends_on:
+      - jaeger
+
+  # Envoy Proxy for Service C
+  envoy-service-c:
+    image: envoyproxy/envoy:v1.27.0
+    container_name: envoy-service-c
+    ports:
+      - "8182:8082"
+      - "9903:9903"
+    volumes:
+      - ./envoy/service-c.yaml:/etc/envoy/envoy.yaml
+    networks:
+      - observability
+    depends_on:
+      - jaeger
+
+volumes:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  observability:
+    driver: bridge
